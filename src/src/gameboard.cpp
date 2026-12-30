@@ -1956,7 +1956,7 @@ void GameBoard::mousePressEvent(QMouseEvent *event)
 
 		else if(event->button() == Qt::RightButton)
 			rotatePieceCounterClockwise();
-		else if(event->button() == Qt::MidButton)
+		else if(event->button() == Qt::MiddleButton)
 			dropPiece();
 	}
 

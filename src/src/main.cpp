@@ -18,6 +18,7 @@
  *   along with this program. If not, see <http://www.gnu.org/licenses/>.
  ***************************************************************************/
 
+#include "os2keys.h"
 #include "mainwindow.h"
 #include <QApplication>
 #include <QLocale>
@@ -58,6 +59,7 @@ static QStringList translationDirectories()
 int main(int argc, char *argv[])
 {
 	QApplication app(argc, argv);
+	new Os2Keys(&app);
 
 	QCoreApplication::setOrganizationName("tubularix");
 	QCoreApplication::setOrganizationDomain("tubularix.sourceforge.net");

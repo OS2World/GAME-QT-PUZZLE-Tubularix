@@ -1,0 +1,101 @@
+# Qt 6 build for OS/2 and ArcaOS (needs gcc-c++, make and qt6-qtbase-devel).
+# A plain Makefile: qmake cannot parse the include paths of this GCC.
+SHELL = /@unixroot/usr/bin/sh
+export SHELL
+QT = /@unixroot/usr/lib/qt6
+CXXFLAGS = $(EXTRAINC) -std=c++17 -O2 -Zomf -march=i686 -mstackrealign -DQT_NO_IPV6 -DQT_NO_DEBUG \
+           -I. -I$(QT)/include -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets -I$(QT)/include/QtGui -I$(QT)/include/QtCore \
+           -Isrc/src
+LDFLAGS = -Zomf -Zstack 0x2000 -Zhigh-mem -Zlinker "DISABLE 1121" -Zlinker /PM:PM -Zno-fork
+LIBS = $(EXTRALIB) -L$(QT)/lib -lQt6Network_dll -lQt6Widgets_dll -lQt6Gui_dll -lQt6Core_dll -lpthread -lcx
+OBJS = gameboard.obj gamecolors.obj gameoptionsdialog.obj gametypedialog.obj keyselectionbutton.obj main.obj mainwindow.obj networkclientdialog.obj networkserverdialog.obj piece.obj piececolorselection.obj moc_gameboard.obj moc_gamecolors.obj moc_gameoptionsdialog.obj moc_gametypedialog.obj moc_keyselectionbutton.obj moc_mainwindow.obj moc_networkclientdialog.obj moc_networkserverdialog.obj moc_piececolorselection.obj qrc_tubularix.obj
+
+tubularix.exe: $(OBJS)
+	g++ $(LDFLAGS) -o $@ $(OBJS) $(LIBS)
+
+.PHONY: qm
+qm:
+	$(QT)/bin/lrelease.exe -silent src/translations/tubularix_cs.ts -qm src/translations/tubularix_cs.qm
+	$(QT)/bin/lrelease.exe -silent src/translations/tubularix_es.ts -qm src/translations/tubularix_es.qm
+	$(QT)/bin/lrelease.exe -silent src/translations/tubularix_gl.ts -qm src/translations/tubularix_gl.qm
+
+%.obj: %.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+gameboard.obj: src/src/gameboard.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/gameboard.cpp
+
+gamecolors.obj: src/src/gamecolors.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/gamecolors.cpp
+
+gameoptionsdialog.obj: src/src/gameoptionsdialog.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/gameoptionsdialog.cpp
+
+gametypedialog.obj: src/src/gametypedialog.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/gametypedialog.cpp
+
+keyselectionbutton.obj: src/src/keyselectionbutton.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/keyselectionbutton.cpp
+
+main.obj: src/src/main.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/main.cpp
+
+mainwindow.obj: src/src/mainwindow.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/mainwindow.cpp
+
+networkclientdialog.obj: src/src/networkclientdialog.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/networkclientdialog.cpp
+
+networkserverdialog.obj: src/src/networkserverdialog.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/networkserverdialog.cpp
+
+piece.obj: src/src/piece.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/piece.cpp
+
+piececolorselection.obj: src/src/piececolorselection.cpp ui_gameoptionsdialog.h ui_gametypedialog.h ui_mainwindow.h ui_networkclientdialog.h ui_networkserverdialog.h
+	g++ $(CXXFLAGS) -c -o $@ src/src/piececolorselection.cpp
+
+moc_gameboard.cpp: src/src/gameboard.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtWidgets $< -o $@
+
+moc_gamecolors.cpp: src/src/gamecolors.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtWidgets $< -o $@
+
+moc_gameoptionsdialog.cpp: src/src/gameoptionsdialog.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtWidgets $< -o $@
+
+moc_gametypedialog.cpp: src/src/gametypedialog.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtWidgets $< -o $@
+
+moc_keyselectionbutton.cpp: src/src/keyselectionbutton.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtWidgets $< -o $@
+
+moc_mainwindow.cpp: src/src/mainwindow.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtWidgets $< -o $@
+
+moc_networkclientdialog.cpp: src/src/networkclientdialog.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtWidgets $< -o $@
+
+moc_networkserverdialog.cpp: src/src/networkserverdialog.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtWidgets $< -o $@
+
+moc_piececolorselection.cpp: src/src/piececolorselection.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtWidgets $< -o $@
+
+ui_gameoptionsdialog.h: src/ui/gameoptionsdialog.ui
+	$(QT)/bin/uic.exe $< -o $@
+
+ui_gametypedialog.h: src/ui/gametypedialog.ui
+	$(QT)/bin/uic.exe $< -o $@
+
+ui_mainwindow.h: src/ui/mainwindow.ui
+	$(QT)/bin/uic.exe $< -o $@
+
+ui_networkclientdialog.h: src/ui/networkclientdialog.ui
+	$(QT)/bin/uic.exe $< -o $@
+
+ui_networkserverdialog.h: src/ui/networkserverdialog.ui
+	$(QT)/bin/uic.exe $< -o $@
+
+qrc_tubularix.cpp: src/tubularix.qrc qm
+	$(QT)/bin/rcc.exe -name tubularix src/tubularix.qrc -o $@
